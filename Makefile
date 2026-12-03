@@ -1,5 +1,23 @@
-build:
+APP_PATH := ./cmd/app
+REGISTRY ?= docker.io/learngolang
+
+VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo "dev")
+COMMIT  ?= $(shell git rev-parse --short HEAD 2>/dev/null || echo "none")
+DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
+
+export VERSION COMMIT DATE
+
+.PHONY: help build-local up down release version
+
+build-main:
 	go build cmd/app/main.go
+
+version:
+	@echo "Version: $(VERSION) | Commit: $(COMMIT) | Date: $(DATE)"
+
+ko-push: 
+	KO_DOCKER_REPO=$(REGISTRY) ko build --tags "$(VERSION),$(COMMIT),latest" $(APP_PATH)
+
 
 migration-hash:
 	atlas migrate hash --env local -c file://internal/storage/postgres/atlas.hcl

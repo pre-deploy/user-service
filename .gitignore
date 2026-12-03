@@ -18,6 +18,7 @@ coverage.txt
 coverage.xml
 *.coverprofile
 profile.cov
+output.tags
 
 # Dependency directories (remove the comment below to include it)
 vendor/

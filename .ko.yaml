@@ -1,0 +1,9 @@
+defaultBaseImage: gcr.io/distroless/static:nonroot
+builds:
+  - id: app
+    main: ./cmd/app
+    ldflags:
+      - -s -w
+      - -X main.version={{.Env.VERSION}}
+      - -X main.commit={{.Env.COMMIT}}
+      - -X main.date={{.Env.DATE}}
