@@ -7,7 +7,7 @@ DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
 export VERSION COMMIT DATE
 
-.PHONY: help build-local up down release version
+.PHONY: help build-local release version
 
 build-main:
 	go build cmd/app/main.go
