@@ -39,12 +39,12 @@ func main() {
 	if err != nil {
 		log.Fatalf("Unable to connect DB: %v", err)
 	}
-	userService := domain.NewUserService(pgStore)
 
 	httpctx := context.Background()
 	httpctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	userService := domain.NewUserService(pgStore)
 	userHandler := httphandlers.NewUserHandler(userService)
 	router := httptransport.NewRouter(logger, userHandler)
 	httpServer := httptransport.NewServer(cfg.HTTP, router, logger)

@@ -11,6 +11,7 @@ import (
 // UserService описывает интерфейс вашего доменного сервиса из internal/domain/userservice.go
 type UserService interface {
 	Create(ctx context.Context, name string) (domain.User, error)
+	GetByID(ctx context.Context, id int64) (domain.User, error)
 }
 
 type UserHandler struct {
@@ -49,8 +50,13 @@ func (h *UserHandler) CreateUser(ctx context.Context, request api.CreateUserRequ
 
 // GetUser реализует метод из сгенерированного api.StrictServerInterface
 func (h *UserHandler) GetUser(ctx context.Context, request api.GetUserRequestObject) (api.GetUserResponseObject, error) {
+	userByID, err := h.service.GetByID(ctx, request.UserId)
+	if err != nil {
+		// В strict-server возврат error автоматически отдаст 500 Internal Server Error
+		return nil, err
+	}
 	return api.GetUser200JSONResponse{
-		Id:   1,
-		Name: "KoD",
+		Id:   userByID.ID,
+		Name: userByID.Username,
 	}, nil
 }

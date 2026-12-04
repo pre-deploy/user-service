@@ -49,6 +49,8 @@ components:
         name:
           type: string
           example: "Ivan Ivanov"
+# curl -X POST http://localhost:8880/api/v1/create -H "Content-Type: application/json" -d '{"name": "Alesha"}'
+
     GetUserRequest:
       type: object
       required: [id]
@@ -57,6 +59,8 @@ components:
           type: integer
           format: int64
           example: 5
+# curl -i http://localhost:8880/api/v1/users/1
+
     User:
       type: object
       required: [id, name]
