@@ -45,7 +45,7 @@ func main() {
 	httpctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	// Пока бизнес-хендлеров нет, передаем в роутер пустой список
-	userHandler := httphandlers.NewUserHandler(httpctx, *userService)
+	userHandler := httphandlers.NewUserHandler(userService)
 	router := httptransport.NewRouter(logger, userHandler)
 	httpServer := httptransport.NewServer(cfg.HTTP, router, logger)
 

@@ -1,0 +1,7 @@
+package: api
+output: api.gen.go
+generate:
+  models: true         # Генерировать структуры (DTO)
+  std-http-server: true     # Выберите роутер: chi-server, echo-server, fiber, std-http-server или gin-server
+  strict-server: true  # Рекомендую: генерирует строгие интерфейсы с типизированными запросами/ответами
+  embedded-spec: true  # Вшить спецификацию в бинарник (полезно для валидации запросов в рантайме)

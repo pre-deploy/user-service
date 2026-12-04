@@ -18,6 +18,9 @@ version:
 ko-push: 
 	KO_DOCKER_REPO=$(REGISTRY) ko build --tags "$(VERSION),$(COMMIT),latest" $(APP_PATH)
 
+# go get -tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
+gen-api:
+	go generate ./internal/generated/api/...
 
 migration-hash:
 	atlas migrate hash --env local -c file://internal/storage/postgres/atlas.hcl
