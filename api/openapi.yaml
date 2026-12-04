@@ -7,7 +7,7 @@ paths:
   /create:
     post:
       operationId: CreateUser
-      summary: Создать пользователя
+      summary: Create new user
       requestBody:
         required: true
         content:
@@ -16,7 +16,7 @@ paths:
               $ref: '#/components/schemas/CreateUserRequest'
       responses:
         '201':
-          description: Пользователь успешно создан
+          description: User created
           content:
             application/json:
               schema:
@@ -30,7 +30,7 @@ components:
       properties:
         name:
           type: string
-          example: "Иван Иванов"
+          example: "Ivan Ivanov"
     User:
       type: object
       required: [id, name]
@@ -41,4 +41,4 @@ components:
           example: 1
         name:
           type: string
-          example: "Иван Иванов"
+          example: "Ivan Ivanov"

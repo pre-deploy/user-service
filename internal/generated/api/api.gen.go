@@ -22,7 +22,7 @@ import (
 
 // CreateUserRequest defines model for CreateUserRequest.
 type CreateUserRequest struct {
-	// Name Example: Иван Иванов
+	// Name Example: Ivan Ivanov
 	Name string `json:"name"`
 }
 
@@ -31,7 +31,7 @@ type User struct {
 	// Id Example: 1
 	Id int64 `json:"id"`
 
-	// Name Example: Иван Иванов
+	// Name Example: Ivan Ivanov
 	Name string `json:"name"`
 }
 
@@ -40,7 +40,7 @@ type CreateUserJSONRequestBody = CreateUserRequest
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-	// CreateUser Создать пользователя
+	// CreateUser Create new user
 	// (POST /create)
 	CreateUser(w http.ResponseWriter, r *http.Request)
 }
@@ -217,7 +217,7 @@ func (response CreateUser201JSONResponse) VisitCreateUserResponse(w http.Respons
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
-	// CreateUser Создать пользователя
+	// CreateUser Create new user
 	// (POST /create)
 	CreateUser(ctx context.Context, request CreateUserRequestObject) (CreateUserResponseObject, error)
 }
@@ -300,13 +300,12 @@ func (sh *strictHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"rJKxbhQxEIZfZTVQrnb3CKJwB1TpEIgKURjvXOIoazv2bMQp2iKhoYhES4d4gygiSoG4vML4jdB4OUIU",
-	"0l21s/Z4/n/mmxMwfgjeoaME6gSS2cdBl/BlRE34NmF8jUcjJpLDEH3ASBZLitMDyhc/6iEcIijgr3zJ",
-	"F/yr2gS85kuogVZBrhNF6/ZgmmqIeDTaiD2od3Od93+z/IcDNARTDaJ+X9b2d0QXNSx9HDSBAuvo2dNb",
-	"PesI9zBKqW15tT3UDxmWXOuWXnTIUlGRFqo3GI+twer5q12o4Rhjst6BgkXTNZ248wGdDhYU7DRdswM1",
-	"BE37pdvWFBBlDH6mIMPQZL3b7UH9Awpmq5johe9Xkmm8I3TlkQ7h0JryrD1IIr/BLdHjiEtQ8Ki93Yf2",
-	"zzK09zdhujsViiOWgxS8SzOkJ91iawZKb0Wzx2SiDTSPj7/xmn/mc74WdHyRz/hK/qv8KZ/yDV/lz0K1",
-	"yqe85mv+IZAL0DQOg44rKfF9c5XP8nnFN/+t+EXUp98BAAD//w==",
+	"rJExb+MwDIX/isG70bCdy+EGbddO2YoWnYoOqswkDGJKoWi3QeD/XkhOkwZBp3axBYLke/zeAZzvgmdk",
+	"jWAOEN0aO5uft4JW8TGi3OOux6ipGMQHFCXMLWw7TH98s13YIhhYDJaL9PEDlKD7kIpRhXgF41iC4K4n",
+	"wRbM0zT9fOryLxt0CmMJSfNajNoLqVkJSy+dVTBArP/+nvWIFVcoadX3HFIL5Vc2Uy/x0qftSpp3J+PF",
+	"A8pADov/dwsoYUCJ5BkMzKqmapInH5BtIDAwr5pqDiUEq+t8Y+0y9Hy8n4gnBFbJ86IF8ykUmKxi1Bvf",
+	"7lOn86zIeciGsCWXx+pNTPIf0abXb8ElGPhVn7Ovj8HX16mPl1RUesyFGDzHKZo/zezHDOTbsmaL0QkF",
+	"nfBlthOeNgcV+66zsj9BKRhfi/44Pb4HAAD//w==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,
