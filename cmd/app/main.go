@@ -34,17 +34,17 @@ func main() {
 	}
 
 	// Инициализируем хранилище (работаем только с интерфейсом domain.Storage)
-	var store domain.Storage
-	store, err = postgres.New(dbctx, cfg.DB)
+	var pgStore domain.Storage
+	pgStore, err = postgres.New(dbctx, cfg.DB)
 	if err != nil {
 		log.Fatalf("Unable to connect DB: %v", err)
 	}
-	userService := domain.NewUserService(store)
+	userService := domain.NewUserService(pgStore)
 
 	httpctx := context.Background()
 	httpctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	// Пока бизнес-хендлеров нет, передаем в роутер пустой список
+
 	userHandler := httphandlers.NewUserHandler(userService)
 	router := httptransport.NewRouter(logger, userHandler)
 	httpServer := httptransport.NewServer(cfg.HTTP, router, logger)
