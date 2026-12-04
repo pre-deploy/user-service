@@ -43,6 +43,9 @@ type ServerInterface interface {
 	// CreateUser Create new user
 	// (POST /create)
 	CreateUser(w http.ResponseWriter, r *http.Request)
+	// GetUser Get user by ID
+	// (GET /users/{userId})
+	GetUser(w http.ResponseWriter, r *http.Request, userId int64)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -59,6 +62,32 @@ func (siw *ServerInterfaceWrapper) CreateUser(w http.ResponseWriter, r *http.Req
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateUser(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// GetUser operation middleware
+func (siw *ServerInterfaceWrapper) GetUser(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// ------------- Path parameter "userId" -------------
+	var userId int64
+
+	err = runtime.BindStyledParameterWithOptions("simple", "userId", r.PathValue("userId"), &userId, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationPath, Explode: false, Required: true, Type: "integer", Format: "int64", ValueIsUnescaped: true})
+	if err != nil {
+		siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "userId", Err: err})
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetUser(w, r, userId)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -189,6 +218,7 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	}
 
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/create", wrapper.CreateUser)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/users/{userId}", wrapper.GetUser)
 
 	return m
 }
@@ -215,11 +245,36 @@ func (response CreateUser201JSONResponse) VisitCreateUserResponse(w http.Respons
 	return err
 }
 
+type GetUserRequestObject struct {
+	UserId int64 `json:"userId"`
+}
+
+type GetUserResponseObject interface {
+	VisitGetUserResponse(w http.ResponseWriter) error
+}
+
+type GetUser200JSONResponse User
+
+func (response GetUser200JSONResponse) VisitGetUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// CreateUser Create new user
 	// (POST /create)
 	CreateUser(ctx context.Context, request CreateUserRequestObject) (CreateUserResponseObject, error)
+	// GetUser Get user by ID
+	// (GET /users/{userId})
+	GetUser(ctx context.Context, request GetUserRequestObject) (GetUserResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -295,17 +350,44 @@ func (sh *strictHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+// GetUser operation middleware
+func (sh *strictHandler) GetUser(w http.ResponseWriter, r *http.Request, userId int64) {
+	var request GetUserRequestObject
+
+	request.UserId = userId
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetUser(ctx, request.(GetUserRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetUser")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetUserResponseObject); ok {
+		if err := validResponse.VisitGetUserResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"rJExb+MwDIX/isG70bCdy+EGbddO2YoWnYoOqswkDGJKoWi3QeD/XkhOkwZBp3axBYLke/zeAZzvgmdk",
-	"jWAOEN0aO5uft4JW8TGi3OOux6ipGMQHFCXMLWw7TH98s13YIhhYDJaL9PEDlKD7kIpRhXgF41iC4K4n",
-	"wRbM0zT9fOryLxt0CmMJSfNajNoLqVkJSy+dVTBArP/+nvWIFVcoadX3HFIL5Vc2Uy/x0qftSpp3J+PF",
-	"A8pADov/dwsoYUCJ5BkMzKqmapInH5BtIDAwr5pqDiUEq+t8Y+0y9Hy8n4gnBFbJ86IF8ykUmKxi1Bvf",
-	"7lOn86zIeciGsCWXx+pNTPIf0abXb8ElGPhVn7Ovj8HX16mPl1RUesyFGDzHKZo/zezHDOTbsmaL0QkF",
-	"nfBlthOeNgcV+66zsj9BKRhfi/44Pb4HAAD//w==",
+	"vJJPb9QwEMW/SvTgaG2yFHHwjT9SlRsCcap6cJPZravGdseThVWU747Gabe7LIgDqJfEsmbmvfk9T+ji",
+	"kGKgIBl2Qu5uaXDl+JHJCX3LxF/oYaQsepk4JmLxVEqCG0j/9MMN6Z5g0e5cqPQTdzCQfdLLLOzDFvNs",
+	"wPQweqYe9mrpvj5UxZs76gSzgWqei/n+RGptsIk8OIGFD/Lu7bOeD0JbYh31bw59D/Mnm1rrwybqdPFS",
+	"Zqvx6ivxzndUvf/cwmBHnH0MsFivmlWjnmKi4JKHxcWqWV3AIDm5LTvWXYFelo8LcUXgxMfQ9rBHoWCx",
+	"Slk+xH6vlV0MQqE0uZTufVfa6rus8k/R6uk10wYWr+rn7OvH4Ovz1OdTKsIjlYucYshLNG+a9X8zUHYr",
+	"mj3ljn2SBV9hu+DpS1B5HAbH+wOUKtD3aly6DWo95XrSX9vPqrql3wC9JHmkmRy7gYQ4w15N8CqqwTw9",
+	"AYtlFn6lYY42++uTnK/P2DUvw+7wcI/RXZIUZtXNvmo/ae/8MwAA//8=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

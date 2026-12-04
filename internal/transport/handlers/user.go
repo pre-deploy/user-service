@@ -24,7 +24,11 @@ func NewUserHandler(service UserService) *UserHandler {
 // RegisterRoutes удовлетворяет интерфейсу RouteRegistrar из вашего router.go
 func (h *UserHandler) RegisterRoutes(mux *http.ServeMux) {
 	strictHandler := api.NewStrictHandler(h, nil)
-	api.HandlerFromMux(strictHandler, mux)
+
+	api.HandlerWithOptions(strictHandler, api.StdHTTPServerOptions{
+		BaseURL:    "/api/v1",
+		BaseRouter: mux,
+	})
 }
 
 // CreateUser реализует метод из сгенерированного api.StrictServerInterface
@@ -40,5 +44,13 @@ func (h *UserHandler) CreateUser(ctx context.Context, request api.CreateUserRequ
 	return api.CreateUser201JSONResponse{
 		Id:   createdUser.ID,
 		Name: createdUser.Username,
+	}, nil
+}
+
+// GetUser реализует метод из сгенерированного api.StrictServerInterface
+func (h *UserHandler) GetUser(ctx context.Context, request api.GetUserRequestObject) (api.GetUserResponseObject, error) {
+	return api.GetUser200JSONResponse{
+		Id:   1,
+		Name: "KoD",
 	}, nil
 }
