@@ -52,3 +52,40 @@ func (q *Queries) GetUserByID(ctx context.Context, id int64) (User, error) {
 	)
 	return i, err
 }
+
+const listUsersByCursor = `-- name: ListUsersByCursor :many
+SELECT id, username, email, phone, deleted, undeleted, reundeleted, created_at
+FROM users
+WHERE id > $1
+ORDER BY id ASC
+LIMIT 25
+`
+
+func (q *Queries) ListUsersByCursor(ctx context.Context, id int64) ([]User, error) {
+	rows, err := q.db.Query(ctx, listUsersByCursor, id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []User
+	for rows.Next() {
+		var i User
+		if err := rows.Scan(
+			&i.ID,
+			&i.Username,
+			&i.Email,
+			&i.Phone,
+			&i.Deleted,
+			&i.Undeleted,
+			&i.Reundeleted,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

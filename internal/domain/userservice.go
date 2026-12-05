@@ -42,3 +42,14 @@ func (s *UserService) GetByID(ctx context.Context, id int64) (User, error) {
 
 	return user, nil
 }
+
+func (s *UserService) ListUsersByCursor(ctx context.Context, id int64) ([]User, error) {
+	if id < 1 {
+		return []User{}, ErrNotFound
+	}
+	users, err := s.repo.ListUsersByCursor(ctx, id)
+	if err != nil {
+		return []User{}, fmt.Errorf("list users: %w", err)
+	}
+	return users, nil
+}

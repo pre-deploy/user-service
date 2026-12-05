@@ -12,6 +12,7 @@ import (
 type UserService interface {
 	Create(ctx context.Context, name string) (domain.User, error)
 	GetByID(ctx context.Context, id int64) (domain.User, error)
+	ListUsersByCursor(ctx context.Context, id int64) ([]domain.User, error)
 }
 
 type UserHandler struct {
@@ -59,4 +60,39 @@ func (h *UserHandler) GetUser(ctx context.Context, request api.GetUserRequestObj
 		Id:   userByID.ID,
 		Name: userByID.Username,
 	}, nil
+}
+
+func (h *UserHandler) ListUsers(ctx context.Context, request api.ListUsersRequestObject) (api.ListUsersResponseObject, error) {
+	if request.Params.Offset != nil {
+		if *request.Params.Offset < 0 {
+			// В strict-server можно вернуть типизированный 400 ответ (если описан в OpenAPI)
+			return api.ListUsers400Response{}, nil
+		}
+	}
+
+	// 2. Передаем чистый int64 в сервис (не привязываем сервис к типам пакетa api)
+	users, err := h.service.ListUsersByCursor(ctx, *request.Params.Offset)
+	if err != nil {
+		return nil, err
+	}
+
+	// 3. Маппим []domain.User -> []api.User и оборачиваем в ответ strict-server
+	apiUsers := toAPIUsers(users)
+	return api.ListUsers200JSONResponse(apiUsers), nil
+}
+
+func toAPIUsers(users []domain.User) []api.User {
+	// Инициализируем с длиной 0, чтобы пустой список сериализовался в [], а не в null
+	res := make([]api.User, 0, len(users))
+
+	for _, u := range users {
+		apiUser := api.User{
+			Id:   u.ID,
+			Name: u.Username,
+		}
+
+		res = append(res, apiUser)
+	}
+
+	return res
 }
