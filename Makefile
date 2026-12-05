@@ -7,7 +7,7 @@ DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
 export VERSION COMMIT DATE
 
-.PHONY: help build-local release version
+.PHONY: build-main version ko-push gen-api
 
 build-main:
 	go build cmd/app/main.go
@@ -21,6 +21,8 @@ ko-push:
 # go get -tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
 gen-api:
 	go generate ./internal/api/...
+
+.PHONY: migration-hash migration migration-status migration-apply migration-down
 
 migration-hash:
 	atlas migrate hash --env local -c file://internal/storage/postgres/atlas.hcl
