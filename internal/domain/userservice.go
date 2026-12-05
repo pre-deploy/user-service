@@ -5,6 +5,8 @@ import (
 	"fmt"
 )
 
+// Реализация UserService interface, который передается в NewUserHandler(service UserService)
+// в internal/transport/handlers/ и служит для отвязки хендлеров от модели.
 type UserService struct {
 	repo Storage
 }
@@ -15,7 +17,7 @@ func NewUserService(st Storage) *UserService {
 	}
 }
 
-func (s *UserService) Create(ctx context.Context, name string) (User, error) {
+func (s *UserService) CreateUser(ctx context.Context, name string) (User, error) {
 	// Бизнес-валидация
 	if len(name) < 2 {
 		return User{}, ErrInvalidUserName

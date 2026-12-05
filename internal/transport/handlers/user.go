@@ -9,12 +9,14 @@ import (
 )
 
 // UserService описывает интерфейс вашего доменного сервиса из internal/domain/userservice.go
+// Передаем интерфейс, чтобы отвязаться от конкретного доменного сервиса для моков и тестирования
 type UserService interface {
-	Create(ctx context.Context, name string) (domain.User, error)
+	CreateUser(ctx context.Context, name string) (domain.User, error)
 	GetByID(ctx context.Context, id int64) (domain.User, error)
 	ListUsersByCursor(ctx context.Context, id int64) ([]domain.User, error)
 }
 
+// Поля UserHandler должны соответствовать полям из api.StrictServerInterface
 type UserHandler struct {
 	service UserService
 }
@@ -23,7 +25,7 @@ func NewUserHandler(service UserService) *UserHandler {
 	return &UserHandler{service: service}
 }
 
-// RegisterRoutes удовлетворяет интерфейсу RouteRegistrar из вашего router.go
+// RegisterRoutes удовлетворяет интерфейсу RouteRegistrar из router.go
 func (h *UserHandler) RegisterRoutes(mux *http.ServeMux) {
 	strictHandler := api.NewStrictHandler(h, nil)
 
@@ -36,7 +38,7 @@ func (h *UserHandler) RegisterRoutes(mux *http.ServeMux) {
 // CreateUser реализует метод из сгенерированного api.StrictServerInterface
 func (h *UserHandler) CreateUser(ctx context.Context, request api.CreateUserRequestObject) (api.CreateUserResponseObject, error) {
 	// 1. Вызываем бизнес-логику (domain)
-	createdUser, err := h.service.Create(ctx, request.Body.Name)
+	createdUser, err := h.service.CreateUser(ctx, request.Body.Name)
 	if err != nil {
 		// В strict-server возврат error автоматически отдаст 500 Internal Server Error
 		return nil, err
@@ -62,6 +64,7 @@ func (h *UserHandler) GetUser(ctx context.Context, request api.GetUserRequestObj
 	}, nil
 }
 
+// ListUsers реализует метод из сгенерированного api.StrictServerInterface
 func (h *UserHandler) ListUsers(ctx context.Context, request api.ListUsersRequestObject) (api.ListUsersResponseObject, error) {
 	if request.Params.Offset != nil {
 		if *request.Params.Offset < 0 {

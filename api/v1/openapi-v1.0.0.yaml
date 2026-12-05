@@ -69,6 +69,7 @@ paths:
           description: Invalid pagination parameters
         '500':
           description: Internal server error
+          # curl -i --request GET 0.0.0.0:8880/api/v1/users?offset=2
 
 components:
   schemas:
