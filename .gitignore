@@ -25,7 +25,7 @@ vendor/
 
 # Migrations
 migrations/
-internal/storage/postgres/db/
+
 
 # Go workspace file
 go.work
