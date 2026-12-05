@@ -20,7 +20,7 @@ ko-push:
 
 # go get -tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
 gen-api:
-	go generate ./internal/generated/api/...
+	go generate ./internal/api/...
 
 migration-hash:
 	atlas migrate hash --env local -c file://internal/storage/postgres/atlas.hcl
