@@ -4,8 +4,8 @@ import (
 	"context"
 	"net/http"
 
+	"github.com/pre-deploy/user-service/internal/api"
 	"github.com/pre-deploy/user-service/internal/domain"
-	"github.com/pre-deploy/user-service/internal/generated/api"
 )
 
 // UserService описывает интерфейс вашего доменного сервиса из internal/domain/userservice.go
