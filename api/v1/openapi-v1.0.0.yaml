@@ -39,6 +39,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        '404':
+          description: User Not Found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Internal server error
+          # curl -i --request GET 0.0.0.0:8880/api/v1/users/1
   /users:
     get:
       summary: Get a list of users
@@ -66,7 +75,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/User'
         '400':
-          description: Invalid pagination parameters
+          description: Users Not Found
         '500':
           description: Internal server error
           # curl -i --request GET 0.0.0.0:8880/api/v1/users?offset=2
@@ -103,3 +112,11 @@ components:
         name:
           type: string
           example: "Ivan Ivanov"
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          example: "User Not Found"

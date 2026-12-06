@@ -1,12 +1,18 @@
+//go:build !goverter
+
 package handlers
 
 import (
 	"context"
+	"encoding/json"
+	"errors"
 	"net/http"
 
 	"github.com/pre-deploy/user-service/internal/api"
 	"github.com/pre-deploy/user-service/internal/domain"
 )
+
+var conv = &ConverterImpl{}
 
 // UserService описывает интерфейс вашего доменного сервиса из internal/domain/userservice.go
 // Передаем интерфейс, чтобы отвязаться от конкретного доменного сервиса для моков и тестирования
@@ -25,13 +31,35 @@ func NewUserHandler(service UserService) *UserHandler {
 	return &UserHandler{service: service}
 }
 
-// RegisterRoutes удовлетворяет интерфейсу RouteRegistrar из router.go
 func (h *UserHandler) RegisterRoutes(mux *http.ServeMux) {
-	strictHandler := api.NewStrictHandler(h, nil)
+	// Единая функция для форматирования JSON-ошибок
+	writeJSONError := func(w http.ResponseWriter, statusCode int, msg string) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(statusCode)
+		_ = json.NewEncoder(w).Encode(map[string]string{
+			"error": msg,
+		})
+	}
 
+	// 1. Обработка ошибок внутри хендлеров (например, return nil, err -> 500)
+	strictHandler := api.NewStrictHandlerWithOptions(h, nil, api.StrictHTTPServerOptions{
+		RequestErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
+		},
+		ResponseErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
+			// Сюда попадает err, когда вы делаете return nil, err в методе хендлера
+			// Здесь можно также маппить доменные ошибки (например, ErrNotFound -> 404)
+			writeJSONError(w, http.StatusInternalServerError, "internal server error")
+		},
+	})
+
+	// 2. Обработка ошибок парсинга параметров на уровне роутера
 	api.HandlerWithOptions(strictHandler, api.StdHTTPServerOptions{
 		BaseURL:    "/api/v1",
 		BaseRouter: mux,
+		ErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
+			writeJSONError(w, http.StatusBadRequest, err.Error())
+		},
 	})
 }
 
@@ -44,24 +72,24 @@ func (h *UserHandler) CreateUser(ctx context.Context, request api.CreateUserRequ
 		return nil, err
 	}
 
-	// 2. Маппим доменную модель в DTO ответа и возвращаем статус 201
-	return api.CreateUser201JSONResponse{
-		Id:   createdUser.ID,
-		Name: createdUser.Username,
-	}, nil
+	return api.CreateUser201JSONResponse(conv.ToAPIUser(createdUser)), nil
 }
 
 // GetUser реализует метод из сгенерированного api.StrictServerInterface
 func (h *UserHandler) GetUser(ctx context.Context, request api.GetUserRequestObject) (api.GetUserResponseObject, error) {
 	userByID, err := h.service.GetByID(ctx, request.UserId)
 	if err != nil {
-		// В strict-server возврат error автоматически отдаст 500 Internal Server Error
+		if errors.Is(err, domain.ErrNotFound) {
+			// Возвращаем штатный 404 ответ из сгенерированного API
+			return api.GetUser404JSONResponse{
+				Message: "user not found",
+			}, nil
+		}
+		// Любая другая непредвиденная ошибка (например, отвал БД) уйдёт в 500
 		return nil, err
 	}
-	return api.GetUser200JSONResponse{
-		Id:   userByID.ID,
-		Name: userByID.Username,
-	}, nil
+
+	return api.GetUser200JSONResponse(conv.ToAPIUser(userByID)), nil
 }
 
 // ListUsers реализует метод из сгенерированного api.StrictServerInterface
@@ -80,22 +108,5 @@ func (h *UserHandler) ListUsers(ctx context.Context, request api.ListUsersReques
 	}
 
 	// 3. Маппим []domain.User -> []api.User и оборачиваем в ответ strict-server
-	apiUsers := toAPIUsers(users)
-	return api.ListUsers200JSONResponse(apiUsers), nil
-}
-
-func toAPIUsers(users []domain.User) []api.User {
-	// Инициализируем с длиной 0, чтобы пустой список сериализовался в [], а не в null
-	res := make([]api.User, 0, len(users))
-
-	for _, u := range users {
-		apiUser := api.User{
-			Id:   u.ID,
-			Name: u.Username,
-		}
-
-		res = append(res, apiUser)
-	}
-
-	return res
+	return api.ListUsers200JSONResponse(conv.ToAPIUseerList(users)), nil
 }

@@ -21,6 +21,8 @@ ko-push:
 # go get -tool github.com/oapi-codegen/oapi-codegen/v2/cmd/oapi-codegen
 gen-api:
 	go generate ./internal/api/...
+gen-conv:
+	
 
 .PHONY: migration-hash migration migration-status migration-apply migration-down
 
