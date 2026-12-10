@@ -24,5 +24,5 @@ type Converter interface {
 	ToAPIUser(source domain.User) api.User
 
 	ToDomainUserList(source []api.User) []domain.User
-	ToAPIUseerList(source []domain.User) []api.User
+	ToAPIUserList(source []domain.User) []api.User
 }

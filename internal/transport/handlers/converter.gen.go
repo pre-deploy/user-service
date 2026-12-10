@@ -10,7 +10,13 @@ import (
 
 type ConverterImpl struct{}
 
-func (c *ConverterImpl) ToAPIUseerList(source []domain.User) []api.User {
+func (c *ConverterImpl) ToAPIUser(source domain.User) api.User {
+	var apiUser api.User
+	apiUser.Id = source.ID
+	apiUser.Name = source.Username
+	return apiUser
+}
+func (c *ConverterImpl) ToAPIUserList(source []domain.User) []api.User {
 	var apiUserList []api.User
 	if source != nil {
 		apiUserList = make([]api.User, len(source))
@@ -19,12 +25,6 @@ func (c *ConverterImpl) ToAPIUseerList(source []domain.User) []api.User {
 		}
 	}
 	return apiUserList
-}
-func (c *ConverterImpl) ToAPIUser(source domain.User) api.User {
-	var apiUser api.User
-	apiUser.Id = source.ID
-	apiUser.Name = source.Username
-	return apiUser
 }
 func (c *ConverterImpl) ToDomainUser(source api.User) domain.User {
 	var domainUser domain.User

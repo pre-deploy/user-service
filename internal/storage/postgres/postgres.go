@@ -63,3 +63,9 @@ func (s *PostgresStorage) ExecTx(ctx context.Context, fn func(domain.Storage) er
 
 	return tx.Commit(ctx)
 }
+
+func (s *PostgresStorage) Close() {
+	if s.pool != nil {
+		s.pool.Close()
+	}
+}

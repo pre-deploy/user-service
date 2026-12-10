@@ -1,3 +1,5 @@
+//go:build !goverter
+
 package main
 
 import (
@@ -39,6 +41,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("Unable to connect DB: %v", err)
 	}
+	defer pgStore.Close()
 
 	httpctx := context.Background()
 	httpctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

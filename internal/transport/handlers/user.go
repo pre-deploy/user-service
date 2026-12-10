@@ -108,5 +108,5 @@ func (h *UserHandler) ListUsers(ctx context.Context, request api.ListUsersReques
 	}
 
 	// 3. Маппим []domain.User -> []api.User и оборачиваем в ответ strict-server
-	return api.ListUsers200JSONResponse(conv.ToAPIUseerList(users)), nil
+	return api.ListUsers200JSONResponse(conv.ToAPIUserList(users)), nil
 }

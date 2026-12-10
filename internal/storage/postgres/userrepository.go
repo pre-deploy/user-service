@@ -13,6 +13,8 @@ import (
 
 var conv = &ConverterImpl{}
 
+// должно соответствовать интерфейсу domain.Storage.UserRepository
+
 func (s *PostgresStorage) CreateUser(ctx context.Context, username string) (domain.User, error) {
 	row, err := s.q.CreateUser(ctx, username)
 	if err != nil {
