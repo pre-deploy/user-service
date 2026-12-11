@@ -21,6 +21,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/DefaultError'
+
   /users/{userId}:
     get:
       operationId: GetUser
@@ -39,20 +42,14 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/User'
-        '404':
-          description: User Not Found
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-        '500':
-          description: Internal server error
+        default:
+          $ref: '#/components/responses/DefaultError'
           # curl -i --request GET 0.0.0.0:8880/api/v1/users/1
   /users:
     get:
       summary: Get a list of users
       description: Returns a paginated list of users (up to 25 items per request).
-      operationId: listUsers
+      operationId: ListUsers
       tags:
         - Users
       parameters:
@@ -74,10 +71,8 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/User'
-        '400':
-          description: Users Not Found
-        '500':
-          description: Internal server error
+        default:
+          $ref: '#/components/responses/DefaultError'
           # curl -i --request GET 0.0.0.0:8880/api/v1/users?offset=2
 
 components:
@@ -113,10 +108,22 @@ components:
           type: string
           example: "Ivan Ivanov"
 
-    Error:
+    ErrorResponse:
       type: object
-      required: [message]
+      required: [error, message]
       properties:
+        error:
+          type: string
+          description: Machine-readable error code
+          example: BadRequest
         message:
           type: string
           example: "User Not Found"
+
+  responses:
+    DefaultError:
+      description: Defaut error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'

@@ -80,10 +80,10 @@ func (h *UserHandler) GetUser(ctx context.Context, request api.GetUserRequestObj
 	userByID, err := h.service.GetByID(ctx, request.UserId)
 	if err != nil {
 		if errors.Is(err, domain.ErrNotFound) {
-			// Возвращаем штатный 404 ответ из сгенерированного API
-			return api.GetUser404JSONResponse{
-				Message: "user not found",
-			}, nil
+			code, body := toErrorResponse(err)
+			return api.GetUserdefaultJSONResponse{
+				StatusCode: code,
+				Body:       body}, nil
 		}
 		// Любая другая непредвиденная ошибка (например, отвал БД) уйдёт в 500
 		return nil, err
@@ -96,8 +96,11 @@ func (h *UserHandler) GetUser(ctx context.Context, request api.GetUserRequestObj
 func (h *UserHandler) ListUsers(ctx context.Context, request api.ListUsersRequestObject) (api.ListUsersResponseObject, error) {
 	if request.Params.Offset != nil {
 		if *request.Params.Offset < 0 {
-			// В strict-server можно вернуть типизированный 400 ответ (если описан в OpenAPI)
-			return api.ListUsers400Response{}, nil
+			code, body := toErrorResponse(domain.ErrInvalidInput)
+			return api.ListUsersdefaultJSONResponse{
+				StatusCode: code,
+				Body:       body,
+			}, nil
 		}
 	}
 

@@ -27,8 +27,13 @@ type CreateUserRequest struct {
 	Name string `json:"name"`
 }
 
-// Error defines model for Error.
-type Error struct {
+// ErrorResponse defines model for ErrorResponse.
+type ErrorResponse struct {
+	// Error Machine-readable error code
+	//
+	// Example: BadRequest
+	Error string `json:"error"`
+
 	// Message Example: User Not Found
 	Message string `json:"message"`
 }
@@ -41,6 +46,9 @@ type User struct {
 	// Name Example: Ivan Ivanov
 	Name string `json:"name"`
 }
+
+// DefaultError defines model for DefaultError.
+type DefaultError = ErrorResponse
 
 // ListUsersParams defines parameters for ListUsers.
 type ListUsersParams struct {
@@ -273,6 +281,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	return m
 }
 
+type DefaultErrorJSONResponse ErrorResponse
+
 type CreateUserRequestObject struct {
 	Body *CreateUserJSONRequestBody
 }
@@ -291,6 +301,23 @@ func (response CreateUser201JSONResponse) VisitCreateUserResponse(w http.Respons
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type CreateUserdefaultJSONResponse struct {
+	Body       ErrorResponse
+	StatusCode int
+}
+
+func (response CreateUserdefaultJSONResponse) VisitCreateUserResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -317,20 +344,21 @@ func (response ListUsers200JSONResponse) VisitListUsersResponse(w http.ResponseW
 	return err
 }
 
-type ListUsers400Response struct {
+type ListUsersdefaultJSONResponse struct {
+	Body       ErrorResponse
+	StatusCode int
 }
 
-func (response ListUsers400Response) VisitListUsersResponse(w http.ResponseWriter) error {
-	w.WriteHeader(400)
-	return nil
-}
+func (response ListUsersdefaultJSONResponse) VisitListUsersResponse(w http.ResponseWriter) error {
 
-type ListUsers500Response struct {
-}
-
-func (response ListUsers500Response) VisitListUsersResponse(w http.ResponseWriter) error {
-	w.WriteHeader(500)
-	return nil
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(response.StatusCode)
+	_, err := buf.WriteTo(w)
+	return err
 }
 
 type GetUserRequestObject struct {
@@ -355,26 +383,21 @@ func (response GetUser200JSONResponse) VisitGetUserResponse(w http.ResponseWrite
 	return err
 }
 
-type GetUser404JSONResponse Error
+type GetUserdefaultJSONResponse struct {
+	Body       ErrorResponse
+	StatusCode int
+}
 
-func (response GetUser404JSONResponse) VisitGetUserResponse(w http.ResponseWriter) error {
+func (response GetUserdefaultJSONResponse) VisitGetUserResponse(w http.ResponseWriter) error {
 
 	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
 		return err
 	}
 	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(404)
+	w.WriteHeader(response.StatusCode)
 	_, err := buf.WriteTo(w)
 	return err
-}
-
-type GetUser500Response struct {
-}
-
-func (response GetUser500Response) VisitGetUserResponse(w http.ResponseWriter) error {
-	w.WriteHeader(500)
-	return nil
 }
 
 // StrictServerInterface represents all server handlers.
@@ -520,17 +543,18 @@ func (sh *strictHandler) GetUser(w http.ResponseWriter, r *http.Request, userId 
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"rJRPbxMxEMW/ymjgANIqSduUw94KlCoSQqjQU9WDszubuOza7ng2EFX73dF40+YvKtBespZjz2/83rPv",
-	"sfBN8I6cRMzvMRZzakwafmAyQleR+JLuWoqik4F9IBZLaYkzDemXfpkm1IQ5ThbGgf74BWYoy6CTUdi6",
-	"GXZdhkx3rWUqMb/ud988rvLTWyoEuwzPmT3v0xqK0cx2gNoffPECn3zryieZDzUOYbXUPtWWW8CjDCvP",
-	"jRHM0Tp5N14jrROaEWup5wlj9Rx/UEfXWld5rS5W1hp8I17YguDs6wQzXBBH6x3meDQYDUbakw/kTLCY",
-	"48lgNDjBDIOReTrjsEhep8P73miVwIj1blJivpEF7FulKO99udSVhXdCLm0yIdS2SNuGt1HxD4nS0Wum",
-	"CnN8NVxHbrjK23A/bN22KsItpYkYvIu9NcejoxdrIJ0tMUuKBdsgvXxJ216eMhkV26YxvHwUBRz9hLbf",
-	"neFQR6m5GaWOtqtdkrTsIhgIZmadFoXaRgFfpRoR3rQBxMPxKVihJkIghpXgbweY7fjy2Ua5SkR1k01D",
-	"kvDXu+DvcwLXNlNiRfWlxUP8YQNMqfJMEMWwWDfT+cLXNRUCMidgim0tEEmUb7XaXUu8fMhojr6qIglm",
-	"G1KXVJm2FsxHB+5LY51t2ib9uXt3ups9k0f/ZHI629+5/Ug3zGZ5yP2zbXd0y7jvZz8lceMZ6jI8PbRu",
-	"4oTYmRoi8YIYKL1027G6IAGzw81QzEx97Ul4s87a8F4/k7LbCN12SC5IVjd3JyLJS30E1lb2tXD35m1a",
-	"++Tz92wL//uert/y8Wj8YsjzlUmHmS9numoP0yVMPiqs+x0AAP//",
+	"rFTBbtNAEP2V1cABJBOnLXDwraVQRQKECj1VPWzscbLF3t3OjgNR5X9Hs07jxElVoLkk6137vXnz3uw9",
+	"5K72zqLlANk9EAbvbMD4cI6lbir+SORInnNnGS3LUntfmVyzcTa9Dc7KXsjnWGtZvSQsIYMXaQ+edqch",
+	"jWiXKxpo2zaBAkNOxgsYZB0rK4yscrz6UoA/EGrGq4B0iXcNhliLJ+eR2HRFW12j/ONvXfsKIYPJQlsl",
+	"P24BCfDSy2ZgMnYW8QnvGkNYQHbdfX2zfstNbzFnaBPYLnuHFR96tK3li87nxuIbQl3oaYWdKpW7AiHZ",
+	"KPFMFw+CdipMoMYQ9GygSpqgvjpWn1xjiyeFdQX2WPs0CuSuNFNsER8lUDqqNUMGxvL7tz21sYwzJIF6",
+	"ngtG9DxihbxrbOkEnQ33vfiOtDA5qtNvE0hggRQ6D45G49FYanIerfYGMjgZjUcnkIDXPI8a0zwGK4p3",
+	"XaqkBTHfkwKyjeBBVyoGPnPF8mBjsZvsdrsrTA3GjY0BPR4fHayAqG3POMbedu0pIJ7GS+ExuHV96dbt",
+	"Eee4qWtNy3U3lcVfquloE0hlFVXNkHcn6RK5IRuUVl7PjJVqVGUCK1dGjKBeNV6xU8fvlGGsg/JIauXU",
+	"6xEkA0M/m8BXkVFiQLpGjvTXQ+Ifc1S2qadIQtVBs1Php/FqiqUjVIE1sbEz2c9dVWHOiueoCENTsQrI",
+	"wm8E7a5BWj6EOwNXlgFl5nuP1v0d7xm02lhTN3U8HA5de7OTjvE/pSNq+7uYrNk1kV7ui83ptjuHSs4F",
+	"stID6ARYz8Q66Ay96eOU3svfpGg3crWdgwvk1VQPUhDtkguid6vDguFUbrr35NX4bJf+e4b7e/5QRkg/",
+	"1HSpJudC2v4JAAD//w==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,
