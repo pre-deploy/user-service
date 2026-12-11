@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	"golang.org/x/sync/errgroup"
 
@@ -29,7 +30,9 @@ func main() {
 		Level: slog.LevelInfo,
 	}))
 
-	dbctx := context.Background()
+	dbctx, dbcancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer dbcancel()
+
 	var cfg, err = config.MustLoad()
 	if err != nil {
 		log.Fatalf("failed to parse config: %v", err)
@@ -43,7 +46,6 @@ func main() {
 	}
 	defer pgStore.Close()
 
-	httpctx := context.Background()
 	httpctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 

@@ -10,7 +10,7 @@ import (
 
 func toErrorResponse(err error) (int, api.ErrorResponse) {
 	switch {
-	case errors.Is(err, domain.ErrInvalidInput):
+	case errors.Is(err, domain.ErrInvalidInput), errors.Is(err, domain.ErrInvalidUserName):
 		return http.StatusBadRequest, api.ErrorResponse{
 			Error:   "BadRequest",
 			Message: err.Error(),

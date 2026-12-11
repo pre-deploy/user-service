@@ -44,9 +44,6 @@ func (s *PostgresStorage) GetUserByID(ctx context.Context, id int64) (domain.Use
 func (s *PostgresStorage) ListUsersByCursor(ctx context.Context, id int64) ([]domain.User, error) {
 	users, err := s.q.ListUsersByCursor(ctx, id)
 	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, domain.ErrNotFound
-		}
 		return nil, err
 	}
 

@@ -10,8 +10,8 @@ export VERSION COMMIT DATE
 .PHONY: build-main version ko-push gen-api gen-conv
 
 build-main:
-	go build -o main ./cmd/app/main.go
-
+	go build -o main ./cmd/app/
+	
 version:
 	@echo "Version: $(VERSION) | Commit: $(COMMIT) | Date: $(DATE)"
 

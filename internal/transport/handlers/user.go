@@ -37,7 +37,7 @@ func (h *UserHandler) RegisterRoutes(mux *http.ServeMux) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(statusCode)
 		_ = json.NewEncoder(w).Encode(api.ErrorResponse{
-			Error:   "Error",
+			Error:   "InternalServerError",
 			Message: msg,
 		})
 	}
@@ -75,7 +75,7 @@ func (h *UserHandler) CreateUser(ctx context.Context, request api.CreateUserRequ
 	}
 	createdUser, err := h.service.CreateUser(ctx, request.Body.Name)
 	if err != nil {
-		code, body := toErrorResponse(domain.ErrInvalidInput)
+		code, body := toErrorResponse(err)
 		return api.CreateUserdefaultJSONResponse{
 			StatusCode: code,
 			Body:       body,
@@ -104,7 +104,7 @@ func (h *UserHandler) GetUser(ctx context.Context, request api.GetUserRequestObj
 
 // ListUsers реализует метод из сгенерированного api.StrictServerInterface
 func (h *UserHandler) ListUsers(ctx context.Context, request api.ListUsersRequestObject) (api.ListUsersResponseObject, error) {
-	var offset int64 = 0
+	var offset int64 = 25
 	if request.Params.Offset != nil {
 		offset = *request.Params.Offset
 		if offset < 0 {
@@ -119,7 +119,7 @@ func (h *UserHandler) ListUsers(ctx context.Context, request api.ListUsersReques
 	// 2. Передаем чистый int64 в сервис (не привязываем сервис к типам пакетa api)
 	users, err := h.service.ListUsersByCursor(ctx, offset)
 	if err != nil {
-		code, body := toErrorResponse(domain.ErrInvalidInput)
+		code, body := toErrorResponse(err)
 		return api.ListUsersdefaultJSONResponse{
 			StatusCode: code,
 			Body:       body,

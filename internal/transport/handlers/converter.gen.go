@@ -18,11 +18,9 @@ func (c *ConverterImpl) ToAPIUser(source domain.User) api.User {
 }
 func (c *ConverterImpl) ToAPIUserList(source []domain.User) []api.User {
 	var apiUserList []api.User
-	if source != nil {
-		apiUserList = make([]api.User, len(source))
-		for i := 0; i < len(source); i++ {
-			apiUserList[i] = c.ToAPIUser(source[i])
-		}
+	apiUserList = make([]api.User, len(source))
+	for i := 0; i < len(source); i++ {
+		apiUserList[i] = c.ToAPIUser(source[i])
 	}
 	return apiUserList
 }
@@ -34,11 +32,9 @@ func (c *ConverterImpl) ToDomainUser(source api.User) domain.User {
 }
 func (c *ConverterImpl) ToDomainUserList(source []api.User) []domain.User {
 	var domainUserList []domain.User
-	if source != nil {
-		domainUserList = make([]domain.User, len(source))
-		for i := 0; i < len(source); i++ {
-			domainUserList[i] = c.ToDomainUser(source[i])
-		}
+	domainUserList = make([]domain.User, len(source))
+	for i := 0; i < len(source); i++ {
+		domainUserList[i] = c.ToDomainUser(source[i])
 	}
 	return domainUserList
 }

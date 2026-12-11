@@ -56,7 +56,7 @@ func (q *Queries) GetUserByID(ctx context.Context, id int64) (User, error) {
 const listUsersByCursor = `-- name: ListUsersByCursor :many
 SELECT id, username, email, phone, deleted, undeleted, reundeleted, created_at
 FROM users
-WHERE id > $1
+WHERE id > $1 AND id < ($1 + 25) 
 ORDER BY id ASC
 LIMIT 25
 `

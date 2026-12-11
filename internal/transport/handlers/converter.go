@@ -10,6 +10,7 @@ import (
 // goverter:converter
 // goverter:output:file ./converter.gen.go
 // goverter:skipCopySameType
+// goverter:useEmptyOnNil:slice
 type Converter interface {
 	// goverter:map Id ID
 	// goverter:map Name Username
