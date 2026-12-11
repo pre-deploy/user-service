@@ -1,7 +1,7 @@
 package handlers
 
 import (
-	"github.com/pre-deploy/user-service/internal/api"
+	restapi "github.com/pre-deploy/user-service/internal/api/rest"
 	"github.com/pre-deploy/user-service/internal/domain"
 )
 
@@ -18,12 +18,12 @@ type Converter interface {
 	// goverter:ignore Phone
 	// goverter:ignore Friends
 	// goverter:ignore CreatedAt
-	ToDomainUser(source api.User) domain.User
+	ToDomainUser(source restapi.User) domain.User
 
 	// goverter:map ID Id
 	// goverter:map Username Name
-	ToAPIUser(source domain.User) api.User
+	ToAPIUser(source domain.User) restapi.User
 
-	ToDomainUserList(source []api.User) []domain.User
-	ToAPIUserList(source []domain.User) []api.User
+	ToDomainUserList(source []restapi.User) []domain.User
+	ToAPIUserList(source []domain.User) []restapi.User
 }

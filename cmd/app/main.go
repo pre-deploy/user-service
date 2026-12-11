@@ -17,8 +17,8 @@ import (
 	"github.com/pre-deploy/user-service/internal/domain"
 	"github.com/pre-deploy/user-service/internal/storage/postgres"
 
-	httphandlers "github.com/pre-deploy/user-service/internal/transport/handlers"
 	httptransport "github.com/pre-deploy/user-service/internal/transport/http"
+	httphandlers "github.com/pre-deploy/user-service/internal/transport/http/handlers"
 )
 
 type Runner interface {

@@ -1,4 +1,4 @@
-package: api
+package: restapi
 output: api.gen.go
 generate:
   models: true         # Генерировать структуры (DTO)

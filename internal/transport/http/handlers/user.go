@@ -8,7 +8,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/pre-deploy/user-service/internal/api"
+	api "github.com/pre-deploy/user-service/internal/api/rest"
 	"github.com/pre-deploy/user-service/internal/domain"
 )
 

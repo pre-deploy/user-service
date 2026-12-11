@@ -4,30 +4,30 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/pre-deploy/user-service/internal/api"
+	restapi "github.com/pre-deploy/user-service/internal/api/rest"
 	"github.com/pre-deploy/user-service/internal/domain"
 )
 
-func toErrorResponse(err error) (int, api.ErrorResponse) {
+func toErrorResponse(err error) (int, restapi.ErrorResponse) {
 	switch {
 	case errors.Is(err, domain.ErrInvalidInput), errors.Is(err, domain.ErrInvalidUserName):
-		return http.StatusBadRequest, api.ErrorResponse{
+		return http.StatusBadRequest, restapi.ErrorResponse{
 			Error:   "BadRequest",
 			Message: err.Error(),
 		}
 	case errors.Is(err, domain.ErrNotFound):
-		return http.StatusNotFound, api.ErrorResponse{
+		return http.StatusNotFound, restapi.ErrorResponse{
 			Error:   "NotFound",
 			Message: err.Error(),
 		}
 	case errors.Is(err, domain.ErrAlreadyExists):
-		return http.StatusConflict, api.ErrorResponse{
+		return http.StatusConflict, restapi.ErrorResponse{
 			Error:   "Conflict",
 			Message: err.Error(),
 		}
 	default:
 		// Внутренние детали (например, ошибки SQL) наружу не отдаем
-		return http.StatusInternalServerError, api.ErrorResponse{
+		return http.StatusInternalServerError, restapi.ErrorResponse{
 			Error:   "InternalServerError",
 			Message: "Internal server error",
 		}
