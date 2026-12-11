@@ -11,6 +11,8 @@
 # Test binary, built with `go test -c`
 *.test
 
+atlas.sum
+
 # Code coverage profiles and other test artifacts
 *.out
 coverage.html
@@ -23,10 +25,6 @@ output.tags
 # Dependency directories (remove the comment below to include it)
 vendor/
 
-# Migrations
-migrations/
-
-
 # Go workspace file
 go.work
 go.work.sum
@@ -37,3 +35,6 @@ go.work.sum
 # Editor/IDE
 # .idea/
 .vscode/
+
+# LLM
+*.llm

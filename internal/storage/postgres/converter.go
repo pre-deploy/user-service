@@ -1,5 +1,3 @@
-//go:build !goverter
-
 package postgres
 
 import (
@@ -9,11 +7,10 @@ import (
 	"github.com/pre-deploy/user-service/internal/storage/postgres/db"
 )
 
-//go:generate go run go install github.com/jmattheis/goverter/cmd/goverter@latest gen ./...
+//go:generate go run github.com/jmattheis/goverter/cmd/goverter@latest gen ./...
 
 // goverter:converter
 // goverter:output:file ./converter.gen.go
-// goverter:output:package converter
 // goverter:skipCopySameType
 // goverter:extend PgTextToString
 // goverter:extend StringToPgText

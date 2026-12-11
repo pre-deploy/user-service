@@ -36,8 +36,9 @@ func (h *UserHandler) RegisterRoutes(mux *http.ServeMux) {
 	writeJSONError := func(w http.ResponseWriter, statusCode int, msg string) {
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(statusCode)
-		_ = json.NewEncoder(w).Encode(map[string]string{
-			"error": msg,
+		_ = json.NewEncoder(w).Encode(api.ErrorResponse{
+			Error:   "Error",
+			Message: msg,
 		})
 	}
 
@@ -65,11 +66,20 @@ func (h *UserHandler) RegisterRoutes(mux *http.ServeMux) {
 
 // CreateUser реализует метод из сгенерированного api.StrictServerInterface
 func (h *UserHandler) CreateUser(ctx context.Context, request api.CreateUserRequestObject) (api.CreateUserResponseObject, error) {
-	// 1. Вызываем бизнес-логику (domain)
+	if request.Body == nil {
+		code, body := toErrorResponse(domain.ErrInvalidInput)
+		return api.CreateUserdefaultJSONResponse{
+			StatusCode: code,
+			Body:       body,
+		}, nil
+	}
 	createdUser, err := h.service.CreateUser(ctx, request.Body.Name)
 	if err != nil {
-		// В strict-server возврат error автоматически отдаст 500 Internal Server Error
-		return nil, err
+		code, body := toErrorResponse(domain.ErrInvalidInput)
+		return api.CreateUserdefaultJSONResponse{
+			StatusCode: code,
+			Body:       body,
+		}, nil
 	}
 
 	return api.CreateUser201JSONResponse(conv.ToAPIUser(createdUser)), nil
@@ -94,8 +104,10 @@ func (h *UserHandler) GetUser(ctx context.Context, request api.GetUserRequestObj
 
 // ListUsers реализует метод из сгенерированного api.StrictServerInterface
 func (h *UserHandler) ListUsers(ctx context.Context, request api.ListUsersRequestObject) (api.ListUsersResponseObject, error) {
+	var offset int64 = 0
 	if request.Params.Offset != nil {
-		if *request.Params.Offset < 0 {
+		offset = *request.Params.Offset
+		if offset < 0 {
 			code, body := toErrorResponse(domain.ErrInvalidInput)
 			return api.ListUsersdefaultJSONResponse{
 				StatusCode: code,
@@ -105,9 +117,13 @@ func (h *UserHandler) ListUsers(ctx context.Context, request api.ListUsersReques
 	}
 
 	// 2. Передаем чистый int64 в сервис (не привязываем сервис к типам пакетa api)
-	users, err := h.service.ListUsersByCursor(ctx, *request.Params.Offset)
+	users, err := h.service.ListUsersByCursor(ctx, offset)
 	if err != nil {
-		return nil, err
+		code, body := toErrorResponse(domain.ErrInvalidInput)
+		return api.ListUsersdefaultJSONResponse{
+			StatusCode: code,
+			Body:       body,
+		}, nil
 	}
 
 	// 3. Маппим []domain.User -> []api.User и оборачиваем в ответ strict-server

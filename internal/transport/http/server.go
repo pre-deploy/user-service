@@ -20,8 +20,9 @@ type Server struct {
 }
 
 func NewServer(cfg Config, handler http.Handler, log *slog.Logger) *Server {
-	fmt.Printf("ipaddr: %v\n", cfg.IPaddr)
-	fmt.Printf("port: %v\n", cfg.Port)
+	log.Info("starting HTTP server", slog.String("addr", cfg.IPaddr))
+	log.Info("starting HTTP server", slog.String("port", cfg.Port))
+
 	return &Server{
 		server: &http.Server{
 			Addr:              cfg.IPaddr + ":" + cfg.Port,

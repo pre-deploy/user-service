@@ -21,12 +21,6 @@ import (
 	"github.com/oapi-codegen/runtime"
 )
 
-// CreateUserRequest defines model for CreateUserRequest.
-type CreateUserRequest struct {
-	// Name Example: Ivan Ivanov
-	Name string `json:"name"`
-}
-
 // ErrorResponse defines model for ErrorResponse.
 type ErrorResponse struct {
 	// Error Machine-readable error code
@@ -56,14 +50,8 @@ type ListUsersParams struct {
 	Offset *int64 `form:"offset,omitempty" json:"offset,omitempty"`
 }
 
-// CreateUserJSONRequestBody defines body for CreateUser for application/json ContentType.
-type CreateUserJSONRequestBody = CreateUserRequest
-
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-	// CreateUser Create new user
-	// (POST /create)
-	CreateUser(w http.ResponseWriter, r *http.Request)
 	// ListUsers Get a list of users
 	// (GET /users)
 	ListUsers(w http.ResponseWriter, r *http.Request, params ListUsersParams)
@@ -80,20 +68,6 @@ type ServerInterfaceWrapper struct {
 }
 
 type MiddlewareFunc func(http.Handler) http.Handler
-
-// CreateUser operation middleware
-func (siw *ServerInterfaceWrapper) CreateUser(w http.ResponseWriter, r *http.Request) {
-
-	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		siw.Handler.CreateUser(w, r)
-	}))
-
-	for _, middleware := range siw.HandlerMiddlewares {
-		handler = middleware(handler)
-	}
-
-	handler.ServeHTTP(w, r)
-}
 
 // ListUsers operation middleware
 func (siw *ServerInterfaceWrapper) ListUsers(w http.ResponseWriter, r *http.Request) {
@@ -274,7 +248,6 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 		ErrorHandlerFunc:   options.ErrorHandlerFunc,
 	}
 
-	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/create", wrapper.CreateUser)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/users/{userId}", wrapper.GetUser)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/users", wrapper.ListUsers)
 
@@ -282,45 +255,6 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 }
 
 type DefaultErrorJSONResponse ErrorResponse
-
-type CreateUserRequestObject struct {
-	Body *CreateUserJSONRequestBody
-}
-
-type CreateUserResponseObject interface {
-	VisitCreateUserResponse(w http.ResponseWriter) error
-}
-
-type CreateUser201JSONResponse User
-
-func (response CreateUser201JSONResponse) VisitCreateUserResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(201)
-	_, err := buf.WriteTo(w)
-	return err
-}
-
-type CreateUserdefaultJSONResponse struct {
-	Body       ErrorResponse
-	StatusCode int
-}
-
-func (response CreateUserdefaultJSONResponse) VisitCreateUserResponse(w http.ResponseWriter) error {
-
-	var buf bytes.Buffer
-	if err := runtime.JSONMarshalWrite(&buf, response.Body); err != nil {
-		return err
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(response.StatusCode)
-	_, err := buf.WriteTo(w)
-	return err
-}
 
 type ListUsersRequestObject struct {
 	Params ListUsersParams
@@ -402,9 +336,6 @@ func (response GetUserdefaultJSONResponse) VisitGetUserResponse(w http.ResponseW
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
-	// CreateUser Create new user
-	// (POST /create)
-	CreateUser(ctx context.Context, request CreateUserRequestObject) (CreateUserResponseObject, error)
 	// ListUsers Get a list of users
 	// (GET /users)
 	ListUsers(ctx context.Context, request ListUsersRequestObject) (ListUsersResponseObject, error)
@@ -453,37 +384,6 @@ type strictHandler struct {
 	ssi         StrictServerInterface
 	middlewares []StrictMiddlewareFunc
 	options     StrictHTTPServerOptions
-}
-
-// CreateUser operation middleware
-func (sh *strictHandler) CreateUser(w http.ResponseWriter, r *http.Request) {
-	var request CreateUserRequestObject
-
-	var body CreateUserJSONRequestBody
-	if err := runtime.BindJSONBody(r, &body); err != nil {
-		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
-		return
-	}
-	request.Body = &body
-
-	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
-		return sh.ssi.CreateUser(ctx, request.(CreateUserRequestObject))
-	}
-	for _, middleware := range sh.middlewares {
-		handler = middleware(handler, "CreateUser")
-	}
-
-	response, err := handler(r.Context(), w, r, request)
-
-	if err != nil {
-		sh.options.ResponseErrorHandlerFunc(w, r, err)
-	} else if validResponse, ok := response.(CreateUserResponseObject); ok {
-		if err := validResponse.VisitCreateUserResponse(w); err != nil {
-			sh.options.ResponseErrorHandlerFunc(w, r, err)
-		}
-	} else if response != nil {
-		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
-	}
 }
 
 // ListUsers operation middleware
@@ -543,18 +443,17 @@ func (sh *strictHandler) GetUser(w http.ResponseWriter, r *http.Request, userId 
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"rFTBbtNAEP2V1cABJBOnLXDwraVQRQKECj1VPWzscbLF3t3OjgNR5X9Hs07jxElVoLkk6137vXnz3uw9",
-	"5K72zqLlANk9EAbvbMD4cI6lbir+SORInnNnGS3LUntfmVyzcTa9Dc7KXsjnWGtZvSQsIYMXaQ+edqch",
-	"jWiXKxpo2zaBAkNOxgsYZB0rK4yscrz6UoA/EGrGq4B0iXcNhliLJ+eR2HRFW12j/ONvXfsKIYPJQlsl",
-	"P24BCfDSy2ZgMnYW8QnvGkNYQHbdfX2zfstNbzFnaBPYLnuHFR96tK3li87nxuIbQl3oaYWdKpW7AiHZ",
-	"KPFMFw+CdipMoMYQ9GygSpqgvjpWn1xjiyeFdQX2WPs0CuSuNFNsER8lUDqqNUMGxvL7tz21sYwzJIF6",
-	"ngtG9DxihbxrbOkEnQ33vfiOtDA5qtNvE0hggRQ6D45G49FYanIerfYGMjgZjUcnkIDXPI8a0zwGK4p3",
-	"XaqkBTHfkwKyjeBBVyoGPnPF8mBjsZvsdrsrTA3GjY0BPR4fHayAqG3POMbedu0pIJ7GS+ExuHV96dbt",
-	"Eee4qWtNy3U3lcVfquloE0hlFVXNkHcn6RK5IRuUVl7PjJVqVGUCK1dGjKBeNV6xU8fvlGGsg/JIauXU",
-	"6xEkA0M/m8BXkVFiQLpGjvTXQ+Ifc1S2qadIQtVBs1Php/FqiqUjVIE1sbEz2c9dVWHOiueoCENTsQrI",
-	"wm8E7a5BWj6EOwNXlgFl5nuP1v0d7xm02lhTN3U8HA5de7OTjvE/pSNq+7uYrNk1kV7ui83ptjuHSs4F",
-	"stID6ARYz8Q66Ay96eOU3svfpGg3crWdgwvk1VQPUhDtkguid6vDguFUbrr35NX4bJf+e4b7e/5QRkg/",
-	"1HSpJudC2v4JAAD//w==",
+	"rFRPb9NOEP0qq/n9DiCZOG2Bg29FhSoSIFToqephY4+dLd4/nR1HRJG/O5p1WtdJpAjBJbF3Pe/N7Htv",
+	"t1B6G7xDxxGKLRDG4F3E9HKFte5a/kjkSd5L7xgdy6MOoTWlZuNd/hC9k7VYrtBqefqfsIYC/stH8HzY",
+	"jXlCu9nRQN/3GVQYSzJBwKAYWFlhYpXtXaUAT4uLLQTyAYnN0DA+dTpF/KLLlXH4hlBXetnigK1KXyFk",
+	"gL+0DS1CAR90dYOPHUaGDHgTZC0yGddAn4HFGHWTWMeS24ikvnpWn3znqsOyPgPCx84QVlDc7Rocse6f",
+	"C/zyAUsWHoE8HM1UE+KzDGpPVjMUYBy/fztSG8fYIAmU03av38VaOyU/fn2yWSPzJIjDNuVb42ov6Gx4",
+	"PIvvSGtTorr8toAM1khx0OBsNp/NpScf0OlgoICL2Xx2ARkEzas0Y95FpPTUIB/KeIPckYtKq6Ab4zRj",
+	"pVoTWflapUr1qguKvTp/pwyjjSogKRoUfT2DxE3Js4sKCvhsIt8mRumBtEVO9Hf7xD9WqFxnl0hCNUCz",
+	"V/GnCWqJtSdUkTWxcY2sl75tsWTFK1SEsWtZRWThN4L22CFtnk62AF/XEcVwY3yqIXdQzI+obI0ztrNp",
+	"c1/x/j6bJvh8Pv+j4KbZTiU4GbR/ZtdEenMsyJdTdSB9sJvsOMNz7/nk6kmXQGetpg0UcI2s9B50Bqwb",
+	"kQ4GQe+lZLBTvpW/RdW/8NXUB9eYbHDogiSXuHNUa8CCl0Fh6vCleidz+dcqnRbnUIwUzvGS+VdCyHmo",
+	"5UYtroS0/x0AAP//",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

@@ -7,10 +7,10 @@ DATE    ?= $(shell date -u +%Y-%m-%dT%H:%M:%SZ)
 
 export VERSION COMMIT DATE
 
-.PHONY: build-main version ko-push gen-api
+.PHONY: build-main version ko-push gen-api gen-conv
 
 build-main:
-	go build ./cmd/app/main.go -o main
+	go build -o main ./cmd/app/main.go
 
 version:
 	@echo "Version: $(VERSION) | Commit: $(COMMIT) | Date: $(DATE)"
@@ -22,7 +22,7 @@ ko-push:
 gen-api:
 	go generate ./internal/api/...
 gen-conv:
-	
+	goverter gen ./...
 
 .PHONY: migration-hash migration migration-status migration-apply migration-down
 

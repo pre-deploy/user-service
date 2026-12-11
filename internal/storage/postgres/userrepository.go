@@ -5,8 +5,10 @@ package postgres
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/pre-deploy/user-service/internal/domain"
 )
@@ -18,8 +20,13 @@ var conv = &ConverterImpl{}
 func (s *PostgresStorage) CreateUser(ctx context.Context, username string) (domain.User, error) {
 	row, err := s.q.CreateUser(ctx, username)
 	if err != nil {
-		return domain.User{}, err
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+			return domain.User{}, fmt.Errorf("user %q: %w", username, domain.ErrAlreadyExists)
+		}
+		return domain.User{}, fmt.Errorf("create user: %w", err)
 	}
+
 	return conv.ToDomainUser(row), nil
 }
 
@@ -35,9 +42,6 @@ func (s *PostgresStorage) GetUserByID(ctx context.Context, id int64) (domain.Use
 }
 
 func (s *PostgresStorage) ListUsersByCursor(ctx context.Context, id int64) ([]domain.User, error) {
-	if id < 1 {
-		return nil, domain.ErrNotFound
-	}
 	users, err := s.q.ListUsersByCursor(ctx, id)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
