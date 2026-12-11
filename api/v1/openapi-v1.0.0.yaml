@@ -5,6 +5,34 @@ info:
 
 paths:
   /users:
+    get:
+      summary: Get a list of users
+      description: Returns a paginated list of users (up to 25 items per request).
+      operationId: ListUsers
+      tags:
+        - Users
+      parameters:
+        - name: offset
+          in: query
+          description: The number of items to skip before starting to collect the result set.
+          required: false
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+            default: 0
+      responses:
+        '200':
+          description: A list of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/DefaultError'
+          # curl -i --request GET 0.0.0.0:8880/api/v1/users?offset=2
     post:
       operationId: CreateUser
       summary: Create new user
@@ -45,35 +73,6 @@ paths:
         default:
           $ref: '#/components/responses/DefaultError'
           # curl -i --request GET 0.0.0.0:8880/api/v1/users/1
-  /users:
-    get:
-      summary: Get a list of users
-      description: Returns a paginated list of users (up to 25 items per request).
-      operationId: ListUsers
-      tags:
-        - Users
-      parameters:
-        - name: offset
-          in: query
-          description: The number of items to skip before starting to collect the result set.
-          required: false
-          schema:
-            type: integer
-            format: int64
-            minimum: 0
-            default: 0
-      responses:
-        '200':
-          description: A list of users
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/User'
-        default:
-          $ref: '#/components/responses/DefaultError'
-          # curl -i --request GET 0.0.0.0:8880/api/v1/users?offset=2
 
 components:
   schemas:
