@@ -36,6 +36,7 @@ func main() {
 	var cfg, err = config.MustLoad()
 	if err != nil {
 		log.Fatalf("failed to parse config: %v", err)
+		os.Exit(1)
 	}
 
 	// Инициализируем хранилище (работаем только с интерфейсом domain.Storage)
@@ -43,6 +44,7 @@ func main() {
 	pgStore, err = postgres.New(dbctx, cfg.DB)
 	if err != nil {
 		log.Fatalf("Unable to connect DB: %v", err)
+		os.Exit(1)
 	}
 	defer pgStore.Close()
 

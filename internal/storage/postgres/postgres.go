@@ -12,11 +12,6 @@ import (
 	"github.com/pre-deploy/user-service/internal/storage/postgres/db"
 )
 
-type Config struct {
-	URL          string `env:"URL"`
-	MaxOpenConns int32  `env:"MAX_OPEN_CONNS" envDefault:"10"`
-}
-
 type PostgresStorage struct {
 	pool *pgxpool.Pool
 	q    *db.Queries
