@@ -26,25 +26,42 @@ type Runner interface {
 }
 
 func main() {
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
-		Level: slog.LevelInfo,
-	}))
+	exitCode := 0
+	defer func() {
+		// Выполнится в самом конце, после всех остальных defer!
+		if exitCode != 0 {
+			os.Exit(exitCode)
+		}
+	}()
+
+	// Настраиваем опции: включаем уровень Debug и вывод файла/строки вызова
+	logopts := &slog.HandlerOptions{
+		Level:     slog.LevelWarn,
+		AddSource: false,
+	}
+	// Создаем JSON-логгер, пишущий в stdout
+	handler := slog.NewJSONHandler(os.Stdout, logopts)
+	logger := slog.New(handler)
+	// Делаем этот логгер глобальным для всего приложения (опционально)
+	slog.SetDefault(logger)
 
 	dbctx, dbcancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer dbcancel()
 
-	var cfg, err = config.MustLoad()
+	cfg, err := config.Load()
 	if err != nil {
-		log.Fatalf("failed to parse config: %v", err)
-		os.Exit(1)
+		slog.Error("failed to parse config", "error", err)
+		exitCode = 1
+		return
 	}
 
 	// Инициализируем хранилище (работаем только с интерфейсом domain.Storage)
 	var pgStore domain.Storage
 	pgStore, err = postgres.New(dbctx, cfg.DB)
 	if err != nil {
-		log.Fatalf("Unable to connect DB: %v", err)
-		os.Exit(1)
+		slog.Error("Unable to connect DB", "error", err)
+		exitCode = 1
+		return
 	}
 	defer pgStore.Close()
 
@@ -73,8 +90,9 @@ func main() {
 
 	// 5. Ожидание завершения всех компонентов или критической ошибки
 	if err := g.Wait(); err != nil {
-		log.Println("application stopped with error", slog.Any("error", err))
-		os.Exit(1)
+		slog.Warn("application stopped with error", slog.Any("error", err))
+		exitCode = 1
+		return
 	}
 
 	log.Println("application exited cleanly")

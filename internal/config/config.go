@@ -14,7 +14,7 @@ type Config struct {
 	HTTP httptransport.Config `envPrefix:"HTTP_"`
 }
 
-func MustLoad() (Config, error) {
+func Load() (Config, error) {
 	var cfg Config
 	if err := env.Parse(&cfg); err != nil {
 		return cfg, err
