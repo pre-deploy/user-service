@@ -10,7 +10,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/pre-deploy/user-service/internal/domain"
+	"github.com/pre-deploy/sync-service/internal/domain"
 )
 
 var conv = &ConverterImpl{}

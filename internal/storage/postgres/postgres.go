@@ -8,8 +8,8 @@ import (
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
-	"github.com/pre-deploy/user-service/internal/domain"
-	"github.com/pre-deploy/user-service/internal/storage/postgres/db"
+	"github.com/pre-deploy/sync-service/internal/domain"
+	"github.com/pre-deploy/sync-service/internal/storage/postgres/db"
 )
 
 type PostgresStorage struct {

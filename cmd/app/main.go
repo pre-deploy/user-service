@@ -1,5 +1,3 @@
-//go:build !goverter
-
 package main
 
 import (
@@ -12,12 +10,12 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/pre-deploy/user-service/internal/config"
-	"github.com/pre-deploy/user-service/internal/domain"
-	"github.com/pre-deploy/user-service/internal/storage/postgres"
+	"github.com/pre-deploy/sync-service/internal/config"
+	"github.com/pre-deploy/sync-service/internal/domain"
+	"github.com/pre-deploy/sync-service/internal/storage/postgres"
 
-	httptransport "github.com/pre-deploy/user-service/internal/transport/http"
-	httphandlers "github.com/pre-deploy/user-service/internal/transport/http/handlers"
+	httptransport "github.com/pre-deploy/sync-service/internal/transport/http"
+	httphandlers "github.com/pre-deploy/sync-service/internal/transport/http/handlers"
 )
 
 type Runner interface {

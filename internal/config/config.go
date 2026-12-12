@@ -5,8 +5,8 @@ package config
 import (
 	"github.com/caarlos0/env/v11"
 
-	"github.com/pre-deploy/user-service/internal/storage/postgres"
-	httptransport "github.com/pre-deploy/user-service/internal/transport/http"
+	"github.com/pre-deploy/sync-service/internal/storage/postgres"
+	httptransport "github.com/pre-deploy/sync-service/internal/transport/http"
 )
 
 type Config struct {

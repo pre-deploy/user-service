@@ -8,8 +8,8 @@ import (
 	"errors"
 	"net/http"
 
-	api "github.com/pre-deploy/user-service/internal/api/rest"
-	"github.com/pre-deploy/user-service/internal/domain"
+	api "github.com/pre-deploy/sync-service/internal/api/rest"
+	"github.com/pre-deploy/sync-service/internal/domain"
 )
 
 var conv = &ConverterImpl{}

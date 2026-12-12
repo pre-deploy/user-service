@@ -4,8 +4,8 @@ import (
 	"errors"
 	"net/http"
 
-	restapi "github.com/pre-deploy/user-service/internal/api/rest"
-	"github.com/pre-deploy/user-service/internal/domain"
+	restapi "github.com/pre-deploy/sync-service/internal/api/rest"
+	"github.com/pre-deploy/sync-service/internal/domain"
 )
 
 func toErrorResponse(err error) (int, restapi.ErrorResponse) {

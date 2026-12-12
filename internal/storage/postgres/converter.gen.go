@@ -4,8 +4,8 @@
 package postgres
 
 import (
-	domain "github.com/pre-deploy/user-service/internal/domain"
-	db "github.com/pre-deploy/user-service/internal/storage/postgres/db"
+	domain "github.com/pre-deploy/sync-service/internal/domain"
+	db "github.com/pre-deploy/sync-service/internal/storage/postgres/db"
 )
 
 type ConverterImpl struct{}

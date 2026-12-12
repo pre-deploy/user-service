@@ -1,8 +1,8 @@
 package handlers
 
 import (
-	restapi "github.com/pre-deploy/user-service/internal/api/rest"
-	"github.com/pre-deploy/user-service/internal/domain"
+	restapi "github.com/pre-deploy/sync-service/internal/api/rest"
+	"github.com/pre-deploy/sync-service/internal/domain"
 )
 
 //go:generate go run github.com/jmattheis/goverter/cmd/goverter@latest gen ./

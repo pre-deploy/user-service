@@ -4,8 +4,8 @@
 package handlers
 
 import (
-	api "github.com/pre-deploy/user-service/internal/api/rest"
-	domain "github.com/pre-deploy/user-service/internal/domain"
+	api "github.com/pre-deploy/sync-service/internal/api/rest"
+	domain "github.com/pre-deploy/sync-service/internal/domain"
 )
 
 type ConverterImpl struct{}
