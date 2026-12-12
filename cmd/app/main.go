@@ -4,7 +4,6 @@ package main
 
 import (
 	"context"
-	"log"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -95,5 +94,5 @@ func main() {
 		return
 	}
 
-	log.Println("application exited cleanly")
+	slog.Info("application exited cleanly")
 }
