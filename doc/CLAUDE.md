@@ -1,7 +1,7 @@
-# user-service — Project Summary for LLM Context
+# sync-service — Project Summary for LLM Context
 
 ## 1. Overview & Concept
-`user-service` (`github.com/pre-deploy/user-service`) is a Go microservice for managing a user base. It follows a clean, layered architecture (Transport -> Domain -> Storage) with strong emphasis on **code generation** (OpenAPI -> HTTP server/DTOs, SQL -> type-safe Go queries, and struct-to-struct converters) and **explicit dependency inversion** via Go interfaces.
+`sync-service` (`github.com/pre-deploy/sync-service`) is a Go microservice for managing a user base. It follows a clean, layered architecture (Transport -> Domain -> Storage) with strong emphasis on **code generation** (OpenAPI -> HTTP server/DTOs, SQL -> type-safe Go queries, and struct-to-struct converters) and **explicit dependency inversion** via Go interfaces.
 
 The service is designed as a production-ready microservice template:
 - Graceful shutdown with `signal.NotifyContext` and `golang.org/x/sync/errgroup` (`Runner` interface).
@@ -30,7 +30,7 @@ The service is designed as a production-ready microservice template:
 ## 3. Project Structure
 
 ```text
-user-service/
+sync-service/
 ├── api/
 │   ├── latest.yaml                 # Latest OpenAPI 3.0.3 spec
 │   └── v1/openapi-v1.0.0.yaml      # Versioned OpenAPI spec
